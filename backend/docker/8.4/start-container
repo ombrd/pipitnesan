@@ -25,8 +25,13 @@ if [ $# -gt 0 ]; then
         exec su-exec $WWWUSER "$@"
     fi
 else
-    echo "Running automatic database migrations..."
-    su-exec $WWWUSER php artisan migrate --seed --force
-    
+    if su-exec $WWWUSER php artisan migrate:status --no-interaction >/dev/null 2>&1; then
+        echo "Database already initialized. Running pending migrations only..."
+        su-exec $WWWUSER php artisan migrate --force --no-interaction
+    else
+        echo "Fresh database detected. Running migrations and seeders..."
+        su-exec $WWWUSER php artisan migrate --seed --force --no-interaction
+    fi
+
     exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf
 fi
