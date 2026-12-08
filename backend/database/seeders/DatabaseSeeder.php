@@ -14,6 +14,13 @@ use App\Models\Payment;
 use App\Models\PtSchedule;
 use App\Models\PtBooking;
 use App\Models\ActivityLog;
+use App\Models\Exercise;
+use App\Models\Goal;
+use App\Models\TrainingPlan;
+use App\Models\WorkoutPlan;
+use App\Models\UserActivity;
+use App\Models\UserTrainingPlan;
+use App\Models\Setting;
 use Carbon\Carbon;
 
 class DatabaseSeeder extends Seeder
@@ -148,6 +155,88 @@ class DatabaseSeeder extends Seeder
         // 10. Activity Log
         ActivityLog::firstOrCreate(
             ['user_id' => $member1->id, 'action' => 'gym_attendance', 'description' => 'Member checked in successfully via QR Scanner at front desk on ' . Carbon::today()->toDateString()]
+        );
+
+        // 11. Exercises
+        $exercise1 = Exercise::firstOrCreate(
+            ['name' => 'Push Up'],
+            ['category' => 'Strength Exercise', 'description' => 'Latihan kekuatan bagian atas badan', 'instructions' => 'Tegang badan, turunkan dada ke lantai, lalu dorong kembali ke atas.']
+        );
+        $exercise2 = Exercise::firstOrCreate(
+            ['name' => 'Sit Up'],
+            ['category' => 'Strength Exercise', 'description' => 'Latihan otot perut', 'instructions' => 'Berduduk dengan lutut merentang, angkat badan atas ke arah lutut.']
+        );
+        $exercise3 = Exercise::firstOrCreate(
+            ['name' => 'Stretching'],
+            ['category' => 'Flexibility Exercise', 'description' => 'Gerakan peregangan otot', 'instructions' => 'Lakukan peregangan perlahan pada setiap otot utama.']
+        );
+
+        // 12. Goals
+        $goal1 = Goal::firstOrCreate(
+            ['name' => 'Menurunkan Berat Badan'],
+            ['category' => 'Body Goals', 'description' => 'Program untuk menurunkan berat badan secara sehat']
+        );
+        $goal2 = Goal::firstOrCreate(
+            ['name' => 'Menambah Otot'],
+            ['category' => 'Strength Goals', 'description' => 'Program untuk meningkatkan massa otot']
+        );
+
+        // 13. Training Plans
+        $plan1 = TrainingPlan::firstOrCreate(
+            ['name' => 'Program Pemula'],
+            ['category' => 'Body Plan', 'description' => 'Latihan dasar untuk pemula']
+        );
+        $plan1->goals()->attach($goal1->id);
+        $plan1->exercises()->attach([$exercise1->id, $exercise2->id]);
+
+        $plan2 = TrainingPlan::firstOrCreate(
+            ['name' => 'Program Lanjutan'],
+            ['category' => 'Strength Plan', 'description' => 'Latihan intens untuk tingkat lanjut']
+        );
+        $plan2->goals()->attach($goal2->id);
+        $plan2->exercises()->attach([$exercise1->id, $exercise3->id]);
+
+        // 14. Workout Plans
+        WorkoutPlan::firstOrCreate(
+            ['goal' => 'weight_loss'],
+            [
+                'min_age' => 18,
+                'max_age' => 40,
+                'min_bmi' => 25.00,
+                'max_bmi' => 35.00,
+                'schedule' => [
+                    'Senin' => 'Kardio 30 menit',
+                    'Selasa' => 'Latihan beban ringan',
+                    'Rabu' => 'Istirahat',
+                    'Kamis' => 'Kardio 30 menit',
+                    'Jumat' => 'Latihan beban ringan',
+                    'Sabtu' => 'Jalan cepat 45 menit',
+                    'Minggu' => 'Istirahat',
+                ],
+                'is_active' => true,
+            ]
+        );
+
+        // 15. User Activities
+        UserActivity::firstOrCreate(
+            ['user_id' => $member1->id, 'training_plan_id' => $plan1->id, 'exercise_id' => $exercise1->id],
+            ['notes' => 'Member menyelesaikan latihan push up dengan baik']
+        );
+
+        // 16. User Training Plans
+        UserTrainingPlan::firstOrCreate(
+            ['user_id' => $member1->id, 'training_plan_id' => $plan1->id],
+            ['status' => 'active']
+        );
+
+        // 17. Settings
+        Setting::firstOrCreate(
+            ['key' => 'auto_checkout_time'],
+            ['value' => '23:00']
+        );
+        Setting::firstOrCreate(
+            ['key' => 'maintenance_mode'],
+            ['value' => 'false']
         );
     }
 }
