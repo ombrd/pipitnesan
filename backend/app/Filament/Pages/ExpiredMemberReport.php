@@ -18,6 +18,8 @@ class ExpiredMemberReport extends Page implements HasTable
 
     protected static ?string $navigationGroup = 'Reports';
 
+    protected static bool $shouldRegisterNavigation = false;
+
     protected static string $view = 'filament.pages.expired-member-report';
 
     protected ?string $subheading = 'List of members whose membership has expired or who do not have an active membership.';
