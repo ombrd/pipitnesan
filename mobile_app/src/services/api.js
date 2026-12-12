@@ -47,6 +47,7 @@ function processQueue(error, newToken = null) {
  */
 const api = axios.create({
     baseURL: API_BASE_URL,
+    timeout: 15000,
     headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
