@@ -83,11 +83,23 @@ class DatabaseSeeder extends Seeder
         // 5. Promotion
         $promo1 = Promotion::firstOrCreate(
             ['name' => 'Promo Mahasiswa 1 Bulan'],
-            ['price' => 150000, 'duration_days' => 1, 'branch_id' => $branch1->id]
+            [
+                'price' => 150000,
+                'duration_days' => 30,
+                'branch_id' => $branch1->id,
+                'start_date' => Carbon::now(),
+                'end_date' => Carbon::now()->addDays(30)
+            ]
         );
         $promo2 = Promotion::firstOrCreate(
             ['name' => 'Paket Hemat 3 Bulan'],
-            ['price' => 400000, 'duration_days' => 3, 'branch_id' => $branch2->id]
+            [
+                'price' => 400000,
+                'duration_days' => 90,
+                'branch_id' => $branch2->id,
+                'start_date' => Carbon::now(),
+                'end_date' => Carbon::now()->addDays(90)
+            ]
         );
 
         // 6. Member

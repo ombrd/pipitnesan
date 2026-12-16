@@ -12,7 +12,6 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Hash;
 
 /**
@@ -35,38 +34,37 @@ class MemberResource extends Resource
         return $form
             ->schema([
                 Forms\Components\TextInput::make('member_number')
-                    ->default(fn () => 'MBR' . strtoupper(Str::random(11)))
+                    ->label('Member Number')
+                    ->default(function () {
+                        $latest = Member::orderBy('id', 'desc')->first();
+                        $nextNum = 1;
+                        if ($latest && preg_match('/(\d{7})$/', (string) $latest->member_number, $matches)) {
+                            $nextNum = intval($matches[1]) + 1;
+                        }
+                        return '0001111' . str_pad($nextNum, 7, '0', STR_PAD_LEFT);
+                    })
                     ->disabled()
                     ->dehydrated()
                     ->required()
-                    ->unique(ignoreRecord: true),
-                Forms\Components\TextInput::make('name')
-                    ->required(),
-                Forms\Components\TextInput::make('phone')
-                    ->tel(),
-                Forms\Components\TextInput::make('email')
-                    ->email(),
-                Forms\Components\TextInput::make('password')
-                    ->password()
-                    ->dehydrateStateUsing(fn ($state) => Hash::make($state))
-                    ->dehydrated(fn ($state) => filled($state))
-                    ->required(fn (string $context): bool => $context === 'create'),
+                    ->unique(ignoreRecord: true)
+                    ->helperText('Nomor member di-generate otomatis dan di-reserve.'),
                 Forms\Components\TextInput::make('id_card_number')
                     ->label('ID Card/KTP')
                     ->required(),
-                Forms\Components\DatePicker::make('active_until')
-                    ->disabled()
-                    ->dehydrated(false)
-                    ->hidden(fn (string $operation): bool => $operation === 'create'),
+                Forms\Components\TextInput::make('name')
+                    ->required(),
+                Forms\Components\TextInput::make('birth_place'),
+                Forms\Components\DatePicker::make('birth_date'),
+                Forms\Components\TextInput::make('email')
+                    ->email(),
+                Forms\Components\TextInput::make('phone')
+                    ->tel(),
+                Forms\Components\Textarea::make('address'),
                 Forms\Components\Select::make('branch_id')
                     ->relationship('branch', 'name')
                     ->searchable()
                     ->live()
                     ->preload(),
-                Forms\Components\Textarea::make('address')
-                    ->columnSpanFull(),
-                Forms\Components\TextInput::make('birth_place'),
-                Forms\Components\DatePicker::make('birth_date'),
                 Forms\Components\Select::make('account_officer_code')
                     ->label('Account Officer')
                     ->options(function (Forms\Get $get) {
@@ -100,25 +98,23 @@ class MemberResource extends Resource
                             $promo = \App\Models\Promotion::find($state);
                             if ($promo) {
                                 $set('total_payment', $promo->price);
+                                $set('active_until', now()->addDays($promo->duration_days)->toDateString());
                             }
                         } else {
                             $set('total_payment', null);
+                            $set('active_until', null);
                         }
                     }),
+                Forms\Components\DatePicker::make('active_until')
+                    ->label('Active until')
+                    ->disabled()
+                    ->dehydrated(false),
                 Forms\Components\TextInput::make('total_payment')
                     ->label('Total Payment')
                     ->numeric()
                     ->prefix('Rp')
                     ->disabled()
                     ->dehydrated(),
-                Forms\Components\Select::make('status')
-                    ->options([
-                        'active' => 'Active',
-                        'expired' => 'Expired',
-                        'inactive' => 'Inactive',
-                    ])
-                    ->default('active')
-                    ->required(),
                 Forms\Components\Select::make('personal_trainer_code')
                     ->label('Personal Trainer Code')
                     ->options(function (Forms\Get $get) {
@@ -133,7 +129,13 @@ class MemberResource extends Resource
                     ->disabled(fn (Forms\Get $get): bool => ! filled($get('branch_id')))
                     ->searchable()
                     ->preload(),
-            ]);
+                Forms\Components\Hidden::make('status')
+                    ->default('active'),
+                Forms\Components\Hidden::make('password')
+                    ->default(fn (string $operation) => $operation === 'create' ? Hash::make('password123') : null)
+                    ->dehydrated(fn ($state) => filled($state)),
+            ])
+            ->columns(1);
     }
 
     public static function table(Table $table): Table

@@ -24,6 +24,8 @@ class Promotion extends Model implements \OwenIt\Auditing\Contracts\Auditable
         'name',
         'price',
         'duration_days',
+        'start_date',
+        'end_date',
         'status'
     ];
     
@@ -32,6 +34,8 @@ class Promotion extends Model implements \OwenIt\Auditing\Contracts\Auditable
      */
     protected $casts = [
         'status' => 'boolean',
+        'start_date' => 'date',
+        'end_date' => 'date',
     ];
 
     /**

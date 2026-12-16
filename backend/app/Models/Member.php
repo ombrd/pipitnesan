@@ -149,6 +149,13 @@ class Member extends Authenticatable implements \OwenIt\Auditing\Contracts\Audit
                 $branchCode = $member->branch ? $member->branch->code : '000';
                 $member->member_number = $branchCode . '1111' . str_pad($nextNum, 7, '0', STR_PAD_LEFT);
             }
+
+            if (empty($member->active_until) && $member->promotion_id) {
+                $promotion = Promotion::find($member->promotion_id);
+                if ($promotion) {
+                    $member->active_until = now()->addDays($promotion->duration_days);
+                }
+            }
         });
     }
 }

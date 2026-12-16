@@ -47,9 +47,30 @@ class PromotionResource extends Resource
                     ->numeric()
                     ->prefix('Rp'),
                 Forms\Components\TextInput::make('duration_days')
-                    ->label('Duration (Months)')
+                    ->label('Duration (Days)')
                     ->required()
-                    ->numeric(),
+                    ->numeric()
+                    ->live()
+                    ->afterStateUpdated(function (Forms\Get $get, Forms\Set $set, $state) {
+                        $startDate = $get('start_date');
+                        if ($startDate && $state) {
+                            $set('end_date', \Carbon\Carbon::parse($startDate)->addDays((int)$state)->toDateString());
+                        }
+                    }),
+                Forms\Components\DatePicker::make('start_date')
+                    ->label('Start Date')
+                    ->required()
+                    ->live()
+                    ->afterStateUpdated(function (Forms\Get $get, Forms\Set $set, $state) {
+                        $duration = $get('duration_days');
+                        if ($state && $duration) {
+                            $set('end_date', \Carbon\Carbon::parse($state)->addDays((int)$duration)->toDateString());
+                        }
+                    }),
+                Forms\Components\DatePicker::make('end_date')
+                    ->label('End Date')
+                    ->disabled()
+                    ->dehydrated(),
                 Forms\Components\Toggle::make('status')
                     ->label('Active Status')
                     ->default(true)
@@ -73,8 +94,14 @@ class PromotionResource extends Resource
                     ->money('idr')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('duration_days')
-                    ->label('Duration (Months)')
+                    ->label('Duration (Days)')
                     ->numeric()
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('start_date')
+                    ->date()
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('end_date')
+                    ->date()
                     ->sortable(),
                 Tables\Columns\IconColumn::make('status')
                     ->boolean(),

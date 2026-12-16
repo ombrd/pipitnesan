@@ -61,8 +61,11 @@ class PersonalTrainerResource extends Resource
                     ->label('Branch')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\IconColumn::make('status')
-                    ->boolean(),
+                Tables\Columns\TextColumn::make('status_text')
+                    ->label('Status')
+                    ->badge()
+                    ->state(fn ($record): string => $record->status ? 'Active' : 'Non Active')
+                    ->color(fn ($record): string => $record->status ? 'success' : 'danger'),
                 Tables\Columns\TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()

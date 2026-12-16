@@ -38,8 +38,8 @@ class PaymentResource extends Resource
                 Forms\Components\TextInput::make('amount')
                     ->required()
                     ->numeric(),
-                Forms\Components\DatePicker::make('payment_date')
-                    ->default(now()->toDateString())
+                Forms\Components\DateTimePicker::make('payment_date')
+                    ->default(now())
                     ->required(),
                 Forms\Components\Hidden::make('handled_by')
                     ->default(fn () => auth()->id())
@@ -51,26 +51,22 @@ class PaymentResource extends Resource
     {
         return $table
             ->columns([
+                Tables\Columns\TextColumn::make('member.member_number')
+                    ->label('Member ID')
+                    ->searchable()
+                    ->sortable(),
                 Tables\Columns\TextColumn::make('member.name')
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('amount')
-                    ->numeric()
+                    ->money('idr')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('payment_date')
-                    ->date()
+                    ->dateTime('d M Y H:i:s')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('cashier.name')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 //

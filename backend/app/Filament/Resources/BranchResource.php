@@ -39,18 +39,15 @@ class BranchResource extends Resource
     {
         return $form
             ->schema([
-                Forms\Components\TextInput::make('code')
-                    ->disabled()
-                    ->dehydrated(false)
-                    ->hidden(fn (string $operation): bool => $operation === 'create'),
                 Forms\Components\TextInput::make('name')
+                    ->label('Branch Name')
                     ->required(),
+                Forms\Components\TextInput::make('address'),
                 Forms\Components\TextInput::make('phone')
                     ->tel(),
                 Forms\Components\TextInput::make('manager_name'),
-                Forms\Components\Textarea::make('address')
-                    ->columnSpanFull(),
-            ]);
+            ])
+            ->columns(1);
     }
 
     /**
@@ -66,6 +63,7 @@ class BranchResource extends Resource
                 Tables\Columns\TextColumn::make('code')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('name')
+                    ->label('Branch Name')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('phone')
                     ->searchable(),

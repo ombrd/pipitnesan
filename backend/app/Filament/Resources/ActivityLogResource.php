@@ -38,9 +38,15 @@ class ActivityLogResource extends Resource
     {
         return $form
             ->schema([
-                Forms\Components\TextInput::make('user_id')
-                    ->numeric(),
+                Forms\Components\Select::make('member_id')
+                    ->relationship('member', 'name')
+                    ->searchable()
+                    ->required(),
                 Forms\Components\TextInput::make('action')
+                    ->required(),
+                Forms\Components\DateTimePicker::make('created_at')
+                    ->label('Attendance Date')
+                    ->default(now())
                     ->required(),
                 Forms\Components\Textarea::make('description')
                     ->columnSpanFull(),
@@ -57,19 +63,20 @@ class ActivityLogResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('user_id')
-                    ->numeric()
+                Tables\Columns\TextColumn::make('member.member_number')
+                    ->label('Member ID')
+                    ->searchable()
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('member.name')
+                    ->label('Member Name')
+                    ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('action')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->label('Attendance Date')
+                    ->dateTime('d M Y H:i:s')
+                    ->sortable(),
             ])
             ->filters([
                 //

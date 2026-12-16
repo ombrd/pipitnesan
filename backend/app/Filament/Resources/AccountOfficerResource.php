@@ -53,8 +53,6 @@ class AccountOfficerResource extends Resource
                 Forms\Components\TextInput::make('phone')
                     ->tel(),
                 Forms\Components\DatePicker::make('active_date'),
-                Forms\Components\TextInput::make('name')
-                    ->required(),
             ]);
     }
 
