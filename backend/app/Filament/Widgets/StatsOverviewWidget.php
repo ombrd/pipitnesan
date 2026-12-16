@@ -14,7 +14,7 @@ class StatsOverviewWidget extends BaseWidget
     protected function getStats(): array
     {
         return [
-            Stat::make('Total Active Members', Member::where('active_until', '>=', Carbon::today())->count()),
+            Stat::make('Total Active Members', Member::where('status', 'active')->count()),
             Stat::make('Payments Today', 'Rp ' . number_format(Payment::whereDate('payment_date', Carbon::today())->sum('amount'), 0, ',', '.')),
             Stat::make('PT Bookings Today', PtBooking::whereHas('schedule', function($q) {
                 $q->whereDate('date', Carbon::today());
